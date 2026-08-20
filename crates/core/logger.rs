@@ -23,6 +23,7 @@ impl Logger {
     /// global logger. If there was a problem setting the logger, then an
     /// error is returned.
     pub(crate) fn init() -> Result<(), log::SetLoggerError> {
+		log::debug!(">>> Entering init()");
         log::set_logger(LOGGER)
     }
 }
@@ -53,6 +54,7 @@ impl Log for Logger {
                     record.target(),
                     file,
                     record.args()
+				log::debug!("<<< Exiting log()");
                 );
             }
             _ => {
@@ -67,6 +69,8 @@ impl Log for Logger {
     }
 
     fn flush(&self) {
+		log::debug!(">>> Entering flush()");
+		log::debug!("<<< Exiting flush()");
         // We use eprintln_locked! which is flushed on every call.
     }
 }

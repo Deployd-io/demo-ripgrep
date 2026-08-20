@@ -7,13 +7,16 @@
 # This requires one parameter corresponding to the target directory
 # to search for the build output.
 cargo_out_dir() {
+	echo ">>> Entering cargo_out_dir()" >&2
     # This works by finding the most recent stamp file, which is produced by
     # every ripgrep build.
     target_dir="$1"
+	echo "cargo_out_dir(): target_dir → $target_dir" >&2
     find "$target_dir" -name ripgrep-stamp -print0 \
       | xargs -0 ls -t \
       | head -n1 \
       | xargs dirname
+	echo "<<< Exiting cargo_out_dir()" >&2
 }
 
 host() {
@@ -45,6 +48,7 @@ architecture() {
 }
 
 gcc_prefix() {
+	echo ">>> Entering gcc_prefix()" >&2
     case "$(architecture)" in
         armhf)
             echo arm-linux-gnueabihf-
@@ -53,6 +57,7 @@ gcc_prefix() {
             return
             ;;
     esac
+	echo "<<< Exiting gcc_prefix()" >&2
 }
 
 is_musl() {
@@ -98,10 +103,12 @@ is_osx() {
 }
 
 builder() {
+	echo ">>> Entering builder()" >&2
     if is_musl && is_x86_64; then
         cargo install cross
         echo "cross"
     else
         echo "cargo"
     fi
+	echo "<<< Exiting builder()" >&2
 }
