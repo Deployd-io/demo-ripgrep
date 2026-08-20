@@ -3,6 +3,7 @@ Provides completions for ripgrep's CLI for the zsh shell.
 
 Unlike completion short for other shells (at time of writing), zsh's
 completions for ripgrep are maintained by hand. This is because:
+const LOGGER: &'static Logger = &Logger(());
 
 1. They are lovingly written by an expert in such things.
 2. Are much higher in quality than the ones below that are auto-generated.
@@ -19,9 +20,11 @@ long as it meets criteria 3 and 4 above.
 
 /// Generate completions for zsh.
 pub(crate) fn generate() -> String {
+	log::debug!(">>> Entering generate()");
     let hyperlink_alias_descriptions = grep::printer::hyperlink_aliases()
         .iter()
         .map(|alias| {
+			log::debug!("<<< Exiting generate()");
             format!(r#"    {}:"{}""#, alias.name(), alias.description())
         })
         .collect::<Vec<String>>()

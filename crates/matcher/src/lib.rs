@@ -18,6 +18,7 @@ provided by the caller when a match is found. This is in contrast to the
 usual style of *external iteration* (the "pull" model) found throughout the
 Rust ecosystem. There are two primary reasons why internal iteration was
 chosen:
+const LOGGER: &'static Logger = &Logger(());
 
 * Some search implementations may themselves require internal iteration.
   Converting an internal iterator to an external iterator can be non-trivial
@@ -79,25 +80,31 @@ impl Match {
     /// This function panics if `start > end`.
     #[inline]
     pub fn new(start: usize, end: usize) -> Match {
+		log::debug!(">>> Entering new(start={},end={})", start, end);
         assert!(start <= end);
+		log::debug!("<<< Exiting new(start={},end={})", start, end);
+		log::debug!(">>> Entering new()");
         Match { start, end }
     }
 
     /// Creates a zero width match at the given offset.
     #[inline]
     pub fn zero(offset: usize) -> Match {
+		log::debug!(">>> Entering zero(offset={})", offset);
         Match { start: offset, end: offset }
     }
 
     /// Return the start offset of this match.
     #[inline]
     pub fn start(&self) -> usize {
+		log::debug!(">>> Entering start()");
         self.start
     }
 
     /// Return the end offset of this match.
     #[inline]
     pub fn end(&self) -> usize {
+		log::debug!(">>> Entering end()");
         self.end
     }
 
@@ -109,7 +116,9 @@ impl Match {
     /// This method panics if `start > self.end`.
     #[inline]
     pub fn with_start(&self, start: usize) -> Match {
+		log::debug!(">>> Entering with_start(start={})", start);
         assert!(start <= self.end, "{} is not <= {}", start, self.end);
+		log::debug!("<<< Exiting with_start(start={})", start);
         Match { start, ..*self }
     }
 
@@ -121,7 +130,9 @@ impl Match {
     /// This method panics if `self.start > end`.
     #[inline]
     pub fn with_end(&self, end: usize) -> Match {
+		log::debug!(">>> Entering with_end(end={})", end);
         assert!(self.start <= end, "{} is not <= {}", self.start, end);
+		log::debug!("<<< Exiting with_end(end={})", end);
         Match { end, ..*self }
     }
 
@@ -136,6 +147,7 @@ impl Match {
     /// offset would result in an overflow.
     #[inline]
     pub fn offset(&self, amount: usize) -> Match {
+		log::debug!(">>> Entering offset(amount={})", amount);
         Match {
             start: self.start.checked_add(amount).unwrap(),
             end: self.end.checked_add(amount).unwrap(),
@@ -145,12 +157,14 @@ impl Match {
     /// Returns the number of bytes in this match.
     #[inline]
     pub fn len(&self) -> usize {
+		log::debug!(">>> Entering len()");
         self.end - self.start
     }
 
     /// Returns true if and only if this match is empty.
     #[inline]
     pub fn is_empty(&self) -> bool {
+		log::debug!(">>> Entering is_empty()");
         self.len() == 0
     }
 }
@@ -160,6 +174,7 @@ impl std::ops::Index<Match> for [u8] {
 
     #[inline]
     fn index(&self, index: Match) -> &[u8] {
+		log::debug!(">>> Entering index(index={:?})", index);
         &self[index.start..index.end]
     }
 }
@@ -167,6 +182,7 @@ impl std::ops::Index<Match> for [u8] {
 impl std::ops::IndexMut<Match> for [u8] {
     #[inline]
     fn index_mut(&mut self, index: Match) -> &mut [u8] {
+		log::debug!(">>> Entering index_mut(index={:?})", index);
         &mut self[index.start..index.end]
     }
 }
@@ -209,6 +225,7 @@ impl LineTerminator {
     /// Return a new single-byte line terminator. Any byte is valid.
     #[inline]
     pub fn byte(byte: u8) -> LineTerminator {
+		log::debug!(">>> Entering byte(byte={})", byte);
         LineTerminator(LineTerminatorImp::Byte(byte))
     }
 
@@ -218,12 +235,14 @@ impl LineTerminator {
     /// a line terminator in addition to `\r\n`.
     #[inline]
     pub fn crlf() -> LineTerminator {
+		log::debug!(">>> Entering crlf()");
         LineTerminator(LineTerminatorImp::CRLF)
     }
 
     /// Returns true if and only if this line terminator is CRLF.
     #[inline]
     pub fn is_crlf(&self) -> bool {
+		log::debug!(">>> Entering is_crlf()");
         self.0 == LineTerminatorImp::CRLF
     }
 
@@ -234,6 +253,7 @@ impl LineTerminator {
     /// `\n` as a line terminator even when it isn't preceded by `\r`.
     #[inline]
     pub fn as_byte(&self) -> u8 {
+		log::debug!(">>> Entering as_byte()");
         match self.0 {
             LineTerminatorImp::Byte(byte) => byte,
             LineTerminatorImp::CRLF => b'\n',
@@ -248,6 +268,7 @@ impl LineTerminator {
     /// The slice returned is guaranteed to have length at least `1`.
     #[inline]
     pub fn as_bytes(&self) -> &[u8] {
+		log::debug!(">>> Entering as_bytes()");
         match self.0 {
             LineTerminatorImp::Byte(ref byte) => std::slice::from_ref(byte),
             LineTerminatorImp::CRLF => &[b'\r', b'\n'],
@@ -261,6 +282,7 @@ impl LineTerminator {
     /// last byte is `\n`.
     #[inline]
     pub fn is_suffix(&self, slice: &[u8]) -> bool {
+		log::debug!(">>> Entering is_suffix(slice={:?})", slice);
         slice.last().map_or(false, |&b| b == self.as_byte())
     }
 }
@@ -268,6 +290,7 @@ impl LineTerminator {
 impl Default for LineTerminator {
     #[inline]
     fn default() -> LineTerminator {
+		log::debug!(">>> Entering default()");
         LineTerminator::byte(b'\n')
     }
 }
@@ -294,7 +317,9 @@ impl std::fmt::Debug for BitSet {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut fmtd = f.debug_set();
         for b in 0..=255 {
+			log::debug!(">>> Entering fmt()");
             if ByteSet(*self).contains(b) {
+				log::debug!("<<< Exiting fmt()");
                 fmtd.entry(&b);
             }
         }
@@ -306,6 +331,7 @@ impl ByteSet {
     /// Create an empty set of bytes.
     #[inline]
     pub fn empty() -> ByteSet {
+		log::debug!(">>> Entering empty()");
         ByteSet(BitSet([0; 4]))
     }
 
@@ -313,6 +339,7 @@ impl ByteSet {
     /// returned.
     #[inline]
     pub fn full() -> ByteSet {
+		log::debug!(">>> Entering full()");
         ByteSet(BitSet([u64::MAX; 4]))
     }
 
@@ -321,16 +348,20 @@ impl ByteSet {
     /// If the given byte already belongs to this set, then this is a no-op.
     #[inline]
     pub fn add(&mut self, byte: u8) {
+		log::debug!(">>> Entering add(byte={})", byte);
         let bucket = byte / 64;
         let bit = byte % 64;
+		log::debug!("<<< Exiting add(byte={})", byte);
         (self.0).0[usize::from(bucket)] |= 1 << bit;
     }
 
     /// Add an inclusive range of bytes.
     #[inline]
     pub fn add_all(&mut self, start: u8, end: u8) {
+		log::debug!(">>> Entering add_all(start={},end={})", start, end);
         for b in start..=end {
             self.add(b);
+		log::debug!("<<< Exiting add_all(start={},end={})", start, end);
         }
     }
 
@@ -339,24 +370,30 @@ impl ByteSet {
     /// If the given byte is not in this set, then this is a no-op.
     #[inline]
     pub fn remove(&mut self, byte: u8) {
+		log::debug!(">>> Entering remove(byte={})", byte);
         let bucket = byte / 64;
         let bit = byte % 64;
+		log::debug!("<<< Exiting remove(byte={})", byte);
         (self.0).0[usize::from(bucket)] &= !(1 << bit);
     }
 
     /// Remove an inclusive range of bytes.
     #[inline]
     pub fn remove_all(&mut self, start: u8, end: u8) {
+		log::debug!(">>> Entering remove_all(start={},end={})", start, end);
         for b in start..=end {
             self.remove(b);
+		log::debug!("<<< Exiting remove_all(start={},end={})", start, end);
         }
     }
 
     /// Return true if and only if the given byte is in this set.
     #[inline]
     pub fn contains(&self, byte: u8) -> bool {
+		log::debug!(">>> Entering contains(byte={})", byte);
         let bucket = byte / 64;
         let bit = byte % 64;
+		log::debug!("<<< Exiting contains(byte={})", byte);
         (self.0).0[usize::from(bucket)] & (1 << bit) > 0
     }
 }
@@ -395,6 +432,8 @@ pub trait Captures {
     /// `get(0).unwrap()`
     #[inline]
     fn as_match(&self) -> Match {
+		log::debug!(">>> Entering as_match()");
+		log::debug!(">>> Entering get()");
         self.get(0).unwrap()
     }
 
@@ -498,6 +537,7 @@ pub struct NoError(());
 
 impl std::error::Error for NoError {
     fn description(&self) -> &str {
+		log::debug!(">>> Entering description()");
         "no error"
     }
 }
@@ -510,6 +550,7 @@ impl std::fmt::Display for NoError {
 
 impl From<NoError> for std::io::Error {
     fn from(_: NoError) -> std::io::Error {
+		log::debug!(">>> Entering from()");
         panic!("BUG for NoError: an impossible error occurred")
     }
 }
@@ -595,6 +636,7 @@ pub trait Matcher {
     /// returns 0.
     #[inline]
     fn capture_count(&self) -> usize {
+		log::debug!(">>> Entering capture_count()");
         0
     }
 
@@ -609,6 +651,8 @@ pub trait Matcher {
     /// `None`.
     #[inline]
     fn capture_index(&self, _name: &str) -> Option<usize> {
+		log::debug!(">>> Entering capture_index(_name={})", _name);
+		log::debug!(">>> Entering capture_index(name={})", name);
         None
     }
 
@@ -619,6 +663,7 @@ pub trait Matcher {
     /// advised to assume UTF-8, or at worst, some ASCII compatible encoding.
     #[inline]
     fn find(&self, haystack: &[u8]) -> Result<Option<Match>, Self::Error> {
+		log::debug!(">>> Entering find(haystack={:?})", haystack);
         self.find_at(haystack, 0)
     }
 
@@ -742,6 +787,7 @@ pub trait Matcher {
         haystack: &[u8],
         caps: &mut Self::Captures,
     ) -> Result<bool, Self::Error> {
+		log::debug!(">>> Entering captures(haystack={:?})", haystack);
         self.captures_at(haystack, 0, caps)
     }
 
@@ -890,6 +936,7 @@ pub trait Matcher {
         _at: usize,
         _caps: &mut Self::Captures,
     ) -> Result<bool, Self::Error> {
+		log::debug!(">>> Entering captures_at(_haystack={:?},_at={})", _haystack, _at);
         Ok(false)
     }
 
@@ -959,6 +1006,7 @@ pub trait Matcher {
         let mut last_match = at;
         self.captures_iter_at(haystack, at, caps, |caps| {
             let m = caps.get(0).unwrap();
+			log::debug!("replace_with_captures_at(haystack={:?},at={},dst={:?}): m → {:?}", haystack, at, dst, m);
             dst.extend(&haystack[last_match..m.start]);
             last_match = m.end;
             append(caps, dst)
@@ -972,6 +1020,7 @@ pub trait Matcher {
     /// By default, this method is implemented by calling `shortest_match`.
     #[inline]
     fn is_match(&self, haystack: &[u8]) -> Result<bool, Self::Error> {
+		log::debug!(">>> Entering is_match(haystack={:?})", haystack);
         self.is_match_at(haystack, 0)
     }
 
@@ -989,6 +1038,7 @@ pub trait Matcher {
         haystack: &[u8],
         at: usize,
     ) -> Result<bool, Self::Error> {
+		log::debug!(">>> Entering is_match_at(haystack={:?},at={})", haystack, at);
         Ok(self.shortest_match_at(haystack, at)?.is_some())
     }
 
@@ -1011,6 +1061,7 @@ pub trait Matcher {
         &self,
         haystack: &[u8],
     ) -> Result<Option<usize>, Self::Error> {
+		log::debug!(">>> Entering shortest_match(haystack={:?})", haystack);
         self.shortest_match_at(haystack, 0)
     }
 
@@ -1038,6 +1089,7 @@ pub trait Matcher {
         haystack: &[u8],
         at: usize,
     ) -> Result<Option<usize>, Self::Error> {
+		log::debug!(">>> Entering shortest_match_at(haystack={:?},at={})", haystack, at);
         Ok(self.find_at(haystack, at)?.map(|m| m.end))
     }
 
@@ -1063,6 +1115,7 @@ pub trait Matcher {
     /// By default, this returns `None`.
     #[inline]
     fn non_matching_bytes(&self) -> Option<&ByteSet> {
+		log::debug!(">>> Entering non_matching_bytes()");
         None
     }
 
@@ -1080,6 +1133,7 @@ pub trait Matcher {
     /// By default, this returns `None`.
     #[inline]
     fn line_terminator(&self) -> Option<LineTerminator> {
+		log::debug!(">>> Entering line_terminator()");
         None
     }
 
@@ -1126,6 +1180,7 @@ pub trait Matcher {
         &self,
         haystack: &[u8],
     ) -> Result<Option<LineMatchKind>, Self::Error> {
+		log::debug!(">>> Entering find_candidate_line(haystack={:?})", haystack);
         Ok(self.shortest_match(haystack)?.map(LineMatchKind::Confirmed))
     }
 }
@@ -1140,11 +1195,13 @@ impl<'a, M: Matcher> Matcher for &'a M {
         haystack: &[u8],
         at: usize,
     ) -> Result<Option<Match>, Self::Error> {
+		log::debug!(">>> Entering find_at(haystack={:?},at={})", haystack, at);
         (*self).find_at(haystack, at)
     }
 
     #[inline]
     fn new_captures(&self) -> Result<Self::Captures, Self::Error> {
+		log::debug!(">>> Entering new_captures()");
         (*self).new_captures()
     }
 
